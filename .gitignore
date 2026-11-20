@@ -68,3 +68,4 @@ Thumbs.db
 
 # Agent and local files stay out of the repository.
 .claude/
+settings.local.json
