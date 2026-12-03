@@ -67,21 +67,28 @@ def local_ipv4() -> str:
 
 
 def arp_table() -> dict[str, str]:
-    """Map IP -> normalized MAC from the OS ARP cache."""
+    """Map IP -> normalized MAC from the OS ARP cache.
+
+    Linux exposes the cache in /proc/net/arp; elsewhere `arp -a` prints it. The
+    formats differ, but each entry is one line holding an IPv4 address and a MAC.
+    """
     try:
-        out = subprocess.run(
-            ["arp", "-a"], capture_output=True, text=True, timeout=20
-        ).stdout
-    except (OSError, subprocess.SubprocessError):
-        return {}
+        with open("/proc/net/arp", encoding="ascii") as fh:
+            out = fh.read()
+    except OSError:
+        try:
+            out = subprocess.run(
+                ["arp", "-a"], capture_output=True, text=True, timeout=20
+            ).stdout
+        except (OSError, subprocess.SubprocessError):
+            return {}
 
     table = {}
     for line in out.splitlines():
-        m = re.search(
-            r"(\d+\.\d+\.\d+\.\d+)\s+([0-9A-Fa-f]{2}(?:[-:][0-9A-Fa-f]{2}){5})", line
-        )
-        if m:
-            table[m.group(1)] = m.group(2).replace("-", "").replace(":", "").lower()
+        ip = re.search(r"\d+\.\d+\.\d+\.\d+", line)
+        mac = re.search(r"[0-9A-Fa-f]{2}(?:[-:][0-9A-Fa-f]{2}){5}", line)
+        if ip and mac:
+            table[ip.group()] = mac.group().replace("-", "").replace(":", "").lower()
     return table
 
 
