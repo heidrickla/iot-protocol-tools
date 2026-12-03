@@ -11,7 +11,7 @@ never logged; it goes only to https://uniapi.culliganiot.com over TLS.
     python send_command.py regen.set --params '{"type": 1}' --apply
 
 Command/param shapes come from AzureDeviceCommandFactory in the decompiled app.
-See API.md. Stdlib only.
+See docs/culligan_azure_api.md in ha-culligan-azure. Stdlib only.
 """
 
 import argparse

@@ -11,7 +11,7 @@ it means local control is reachable without the cloud.
 
 Stdlib only. Run it on the same subnet as the softener:
     python recon.py
-    python recon.py --host 192.168.1.57      # skip discovery, probe one IP
+    python recon.py --host 192.0.2.57      # skip discovery, probe one IP
 """
 
 import argparse
