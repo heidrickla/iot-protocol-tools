@@ -11,6 +11,8 @@ mitm/capture/
 *.pcap
 *.pcapng
 api-summary.md
+# set_capacity.py saves every datapoint here before a write.
+capacity-before-*.json
 
 # --- private keys. The mitmproxy CA can sign a certificate for anything. ---
 mitm/conf/
