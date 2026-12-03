@@ -112,7 +112,7 @@ def call(method, path, body=None, token=None, timeout=25):
                                  method=method)
     ctx = ssl.create_default_context()
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         raw = e.read() or b"{}"
@@ -151,7 +151,7 @@ def datapoints(token, serial):
 
 def make_request_id():
     # Naive local time on purpose: the app's requestId carries no UTC offset.
-    ts = datetime.datetime.now().isoformat()  # noqa: DTZ005
+    ts = datetime.datetime.now().isoformat()
     return f"CC-{ts}-{uuid.uuid4().hex[:8]}"
 
 
@@ -181,7 +181,7 @@ def save_before(dp, serial):
     Datapoints only -- /device/data carries no account, address or dealer
     information, unlike the registry.
     """
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")  # noqa: DTZ005
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     path = f"capacity-before-{stamp}.json"
     with open(path, "w", encoding="utf-8") as fh:
         json.dump({"captured": stamp, "serial_tail": serial[-6:],
@@ -189,7 +189,7 @@ def save_before(dp, serial):
     return path
 
 
-def main():  # noqa: PLR0911
+def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--email", help="Culligan account email (prompted if omitted)")
     ap.add_argument("--app-id", default=APP_ID,

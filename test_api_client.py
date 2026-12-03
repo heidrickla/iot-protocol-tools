@@ -14,8 +14,10 @@ import getpass
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                "custom_components", "culligan_azure"))
+# The client lives in an ha-culligan-azure checkout: CULLIGAN_AZURE, or a sibling of this one.
+_INTEGRATION = os.environ.get("CULLIGAN_AZURE") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "ha-culligan-azure")
+sys.path.insert(0, os.path.join(_INTEGRATION, "custom_components", "culligan_azure"))
 
 import aiohttp  # noqa: E402
 from api import CulliganApiClient, CulliganAuthError, CulliganError  # noqa: E402
@@ -51,8 +53,9 @@ async def run(email: str, password: str, write_test: bool) -> int:
             print("  no devices", file=sys.stderr)
             return 1
         for d in devices:
+            online = d.get("status", {}).get("connection", {}).get("online")
             print(f"  {d.get('serialNumber')}  {d.get('name')!r}  "
-                  f"model={d.get('model')}  online={d.get('status',{}).get('connection',{}).get('online')}")
+                  f"model={d.get('model')}  online={online}")
         serial = devices[0]["serialNumber"]
 
         print("\nfetching state...")

@@ -21,6 +21,7 @@ the raw capture and contains live auth tokens -- treat it like a password file.
 
 from __future__ import annotations
 
+import contextlib
 import ipaddress
 import json
 import logging
@@ -154,7 +155,8 @@ class CulliganCapture:
     def __init__(self) -> None:
         os.makedirs(OUT_DIR, exist_ok=True)
         self.flows_path = os.path.join(OUT_DIR, "flows.jsonl")
-        self.flows_fp = open(self.flows_path, "a", encoding="utf-8")
+        # Held open for the proxy's lifetime and closed in done().
+        self.flows_fp = open(self.flows_path, "a", encoding="utf-8")  # noqa: SIM115
         self.endpoints: OrderedDict[tuple, dict] = OrderedDict()
         self.local_hits: list[dict] = []
         self.hosts: set[str] = set()
@@ -235,10 +237,8 @@ class CulliganCapture:
 
     def done(self) -> None:
         self._flush_reports()
-        try:
+        with contextlib.suppress(Exception):
             self.flows_fp.close()
-        except Exception:
-            pass
 
     def _flush_reports(self) -> None:
         try:

@@ -1,0 +1,8 @@
+# Stdlib scripts run by the workstation's Python; 3.10 is the oldest the type syntax allows.
+target-version = "py310"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF100"]
+# SIM905 would turn the OUI table into a 79-item list literal.
+ignore = ["SIM905"]

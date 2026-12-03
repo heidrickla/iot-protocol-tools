@@ -100,7 +100,7 @@ def _call(method: str, path: str, payload: dict | None, token: str | None) -> di
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             return json.loads(resp.read())
     except urllib.error.HTTPError as err:
         detail = err.read().decode(errors="replace")[:300]

@@ -25,6 +25,7 @@ Run with the venv python (needs `cryptography`, already present via mitmproxy):
 """
 
 import argparse
+import contextlib
 import datetime
 import os
 import socket
@@ -100,9 +101,9 @@ def ensure_cert(hostnames, force_openssl=False):
 
     try:
         from cryptography import x509
-        from cryptography.x509.oid import NameOID
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import rsa
+        from cryptography.x509.oid import NameOID
     except ImportError:
         if _cert_via_openssl(hostnames, crt_path, key_path):
             log(f"generated self-signed cert for {hostname} (openssl fallback)")
@@ -112,7 +113,7 @@ def ensure_cert(hostnames, force_openssl=False):
             "Install one:  pip install cryptography   |   apt install openssl",
             file=sys.stderr,
         )
-        raise SystemExit(2)
+        raise SystemExit(2) from None
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, hostname)])
@@ -164,10 +165,8 @@ def make_context(crt, key):
     try:
         ctx.set_ciphers("ALL:@SECLEVEL=0")
     except ssl.SSLError:
-        try:
+        with contextlib.suppress(ssl.SSLError):
             ctx.set_ciphers("DEFAULT:@SECLEVEL=1")
-        except ssl.SSLError:
-            pass
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     return ctx
@@ -222,7 +221,7 @@ def handle(conn, addr, ctx):
         RESULTS.append(("rejected", addr[0], seen_sni.get("name"), reason))
         conn.close()
         return
-    except (OSError, socket.timeout) as e:
+    except OSError as e:
         log(f"  connection dropped before handshake completed: {e}")
         RESULTS.append(("dropped", addr[0], seen_sni.get("name"), str(e)))
         return
@@ -233,7 +232,7 @@ def handle(conn, addr, ctx):
 
     try:
         data = tls.recv(8192)
-    except (ssl.SSLError, OSError, socket.timeout):
+    except OSError:
         data = b""
 
     if data:
@@ -242,10 +241,8 @@ def handle(conn, addr, ctx):
     else:
         log("  no application data sent (device may be waiting on us to speak first)")
 
-    try:
+    with contextlib.suppress(OSError):
         tls.close()
-    except OSError:
-        pass
 
 
 def _is_cert_rejection(reason: str) -> bool:
@@ -289,11 +286,12 @@ def self_test(hostname, port):
     c.check_hostname = False
     c.verify_mode = ssl.CERT_NONE
     try:
-        with socket.create_connection(("127.0.0.1", port), timeout=8) as raw:
-            with c.wrap_socket(raw, server_hostname=hostname) as t:
-                t.sendall(b"GET /status.json HTTP/1.1\r\nHost: " +
-                          hostname.encode() + b"\r\n\r\n")
-                time.sleep(0.7)
+        with (
+            socket.create_connection(("127.0.0.1", port), timeout=8) as raw,
+            c.wrap_socket(raw, server_hostname=hostname) as t,
+        ):
+            t.sendall(b"GET /status.json HTTP/1.1\r\nHost: " + hostname.encode() + b"\r\n\r\n")
+            time.sleep(0.7)
         log("self-test client finished")
     except Exception as e:
         log(f"self-test client error: {e}")

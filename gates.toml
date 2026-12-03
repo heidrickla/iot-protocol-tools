@@ -1,0 +1,11 @@
+# Gates for `ship land`. The tools are stdlib scripts, so lint plus a start-up check of each.
+
+[[gate]]
+name = "lint"
+command = ["ruff", "check", "--no-cache", "."]
+
+# Every stdlib tool must import and parse its arguments. test_api_client.py needs aiohttp and
+# an ha-culligan-azure checkout, and the mitmproxy addon runs only inside mitmproxy.
+[[gate]]
+name = "smoke"
+command = ["sh", "-c", "set -e; for f in capacity_probe diff_capture dnsproxy parse_capture recon send_command set_capacity set_device_time tlsprobe watch_commands; do python3 -I \"$f.py\" --help >/dev/null; done"]

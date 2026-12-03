@@ -17,7 +17,6 @@ Stdlib only. Run it on the same subnet as the softener:
 import argparse
 import concurrent.futures as cf
 import ipaddress
-import json
 import re
 import socket
 import subprocess

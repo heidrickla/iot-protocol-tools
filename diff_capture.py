@@ -58,7 +58,7 @@ def call(method, path, body=None, token=None, timeout=25):
     req = urllib.request.Request(BASE + path, data=data, headers=headers,
                                  method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout,  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout,
                                     context=ssl.create_default_context()) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
@@ -141,7 +141,7 @@ def report(before: dict, after: dict) -> None:
             val = float(str(after[cap]).strip())
         except (TypeError, ValueError):
             return
-        print(f"\n=== the number that decides it ===")
+        print("\n=== the number that decides it ===")
         print(f"  {cap} = {val:g}")
         if val > 0:
             print("  POSITIVE -- the controller now has usable capacity.")
