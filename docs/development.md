@@ -1,4 +1,4 @@
-# Contributing
+# Development
 
 Issues and pull requests are welcome at [github.com/heidrickla/iot-protocol-tools](https://github.com/heidrickla/iot-protocol-tools).
 

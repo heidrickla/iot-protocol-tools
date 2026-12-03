@@ -105,6 +105,6 @@ Each reads the account password with `getpass` and sends it only to `https://uni
 
 These tools are for hardware you own, on a network you control, with credentials for your own account. `dnsproxy.py` observes unless told to hijack, and the tools that change a device only print what they would send until given `--apply`. Captures, credentials, keys and vendor binaries stay out of the repository; the `.gitignore` covers everything the tools write.
 
-## Contributing and license
+## Development and license
 
-See [docs/contributing.md](docs/contributing.md). Licensed under GPL-3.0, see [LICENSE](LICENSE).
+Issues and pull requests are welcome; see [docs/development.md](docs/development.md) for the rules and checks. Licensed under GPL-3.0, see [LICENSE](LICENSE).
