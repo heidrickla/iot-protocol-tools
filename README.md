@@ -2,7 +2,7 @@
 
 Small Python tools for finding out how an undocumented IoT device talks to its cloud, from LAN discovery and DNS and TLS interception to calling the cloud API it uses.
 
-They were built while reverse-engineering a Culligan Smart HE water softener. The discovery and interception tools work on any device; the cloud API tools speak Culligan's API. The Home Assistant integration that came out of the work is [ha-culligan-azure](https://github.com/heidrickla/ha-culligan-azure).
+The tools were developed for a Culligan Smart HE water softener. The cloud API scripts are specific to Culligan. See [ha-culligan-azure](https://github.com/heidrickla/ha-culligan-azure) for the Home Assistant integration.
 
 ## Demo
 
@@ -60,12 +60,12 @@ Every other tool uses the standard library only.
 
 ## Tools
 
-### Discovery and interception (any device)
+### Network tools
 
 | Tool | Does |
 |---|---|
 | `recon.py` | Sweeps the local subnet, flags hosts with an Espressif OUI and probes them for an Ayla-style local HTTP API (`/status.json`) |
-| `parse_capture.py` | Lists DNS query names and TLS SNI from a `tcpdump` pcap (Ethernet, Linux cooked or raw) |
+| `parse_capture.py` | Reads a local classic pcap file and reports IPv4 packet counts, DNS query names and visible TLS server names. With a host filter, it also lists outbound peers. |
 | `dnsproxy.py` | Logging DNS forwarder; observe-only unless `--hijack name=ip` answers chosen names with your address |
 | `tlsprobe.py` | TLS listener that logs the SNI and reports whether the client completed the handshake |
 | `mitm/culligan_addon.py` | mitmproxy addon that logs app traffic to JSONL, writes a redacted endpoint inventory and flags any request to a private address; setup in [mitm/README.md](mitm/README.md) |

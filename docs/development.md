@@ -20,3 +20,5 @@ Both must pass before a change lands; `gates.toml` holds the same commands.
 ruff check .
 for f in capacity_probe diff_capture dnsproxy parse_capture recon send_command set_capacity set_device_time tlsprobe watch_commands; do python3 -I "$f.py" --help >/dev/null || echo "$f failed"; done
 ```
+
+For a parser-only check, run `python3 -I parse_capture.py --help` and pass a local synthetic classic pcap file to `parse_capture.py`. The parser reads local files only.
